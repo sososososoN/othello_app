@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 
 import App from "./App";
 import {
@@ -93,9 +94,19 @@ beforeEach(() => {
   vi.mocked(getAnalysis).mockResolvedValue(mockAnalysis);
 });
 
+// Appを描画するとき、React Routerの環境も一緒に用意する
+function renderApp() {
+  return render(
+    // テストの初期URLをルート("/")に設定
+    <MemoryRouter initialEntries={["/"]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
 describe("App", () => {
   it("初回表示でAPIから盤面を取得する", async () => {
-    render(<App />);
+    renderApp();
 
     expect(await screen.findAllByRole("gridcell")).toHaveLength(64);
 
@@ -104,7 +115,7 @@ describe("App", () => {
 
   it("CPU対戦の先後と難易度を送信する", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
 
     await screen.findAllByRole("gridcell");
 
@@ -131,7 +142,7 @@ describe("App", () => {
 
   it("PvPで合法手をクリックすると着手APIを呼ぶ", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
 
     await screen.findAllByRole("gridcell");
 
@@ -169,7 +180,7 @@ describe("App", () => {
     vi.mocked(playHumanMove).mockResolvedValue(cpuTurnState);
     vi.mocked(playCpuMove).mockResolvedValue(pvcState);
 
-    render(<App />);
+    renderApp();
 
     await screen.findAllByRole("gridcell");
 
@@ -195,7 +206,7 @@ describe("App", () => {
 
     vi.mocked(getGameState).mockResolvedValue(cpuTurnState);
 
-    render(<App />);
+    renderApp();
 
     await screen.findAllByRole("gridcell");
 
@@ -224,7 +235,7 @@ describe("App", () => {
     vi.mocked(getGameState).mockResolvedValue(secondState);
     vi.mocked(resetGame).mockResolvedValue(resetState);
 
-    render(<App />);
+    renderApp();
 
     await screen.findAllByRole("gridcell");
 
@@ -248,7 +259,7 @@ describe("App", () => {
       new Error("サーバーに接続できませんでした"),
     );
 
-    render(<App />);
+    renderApp();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "サーバーに接続できませんでした",
@@ -272,7 +283,7 @@ describe("App", () => {
     vi.mocked(playHumanMove).mockResolvedValue(cpuTurnState);
     vi.mocked(playCpuMove).mockResolvedValue(pvcState);
 
-    render(<App />);
+    renderApp();
 
     await screen.findAllByRole("gridcell");
 
@@ -312,7 +323,7 @@ describe("App", () => {
     vi.mocked(playCpuMove).mockResolvedValue(pvcState);
     vi.mocked(resetGame).mockResolvedValue(pvcState);
 
-    render(<App />);
+    renderApp();
 
     await screen.findAllByRole("gridcell");
 
@@ -359,7 +370,7 @@ describe("App", () => {
 
     vi.mocked(getAnalysis).mockRejectedValue(new Error("解析に失敗しました"));
 
-    render(<App />);
+    renderApp();
 
     await screen.findAllByRole("gridcell");
 
@@ -382,7 +393,7 @@ describe("App", () => {
   });
   it("対局開始後は設定と開始ボタンを操作できない", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await screen.findAllByRole("gridcell");
     await user.click(
       screen.getByRole("button", {
@@ -405,7 +416,7 @@ describe("App", () => {
 
   it("リセット後は対局設定を再び変更できる", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await screen.findAllByRole("gridcell");
     await user.click(
       screen.getByRole("button", {
@@ -439,7 +450,7 @@ describe("App", () => {
       started: true,
     };
     vi.mocked(getGameState).mockResolvedValue(startedState);
-    render(<App />);
+    renderApp();
     await screen.findAllByRole("gridcell");
     expect(screen.getByLabelText("対戦モード")).toBeDisabled();
     expect(screen.getByRole("button", { name: "対局を開始する" })).toBeDisabled();
@@ -461,7 +472,7 @@ describe("App", () => {
     vi.mocked(playHumanMove).mockRejectedValue(
       new ApiError("Game state was updated concurrently", 409),
     );
-    render(<App />);
+    renderApp();
     await screen.findAllByRole("gridcell");
     await user.click(screen.getByRole("button", { name: /3行4列/ }));
     await waitFor(() => {
@@ -479,7 +490,7 @@ describe("App", () => {
       .mockRejectedValueOnce(new ApiError("接続できません", 0))
       .mockResolvedValueOnce(initialState);
 
-    render(<App />);
+    renderApp();
 
     expect(await screen.findByRole("alert")).toHaveTextContent("接続できません");
 
