@@ -91,4 +91,26 @@ test.describe("React学習ページ", () => {
     // 戻った後もゲーム盤面が表示される
     await expect(page.getByRole("gridcell")).toHaveCount(64);
   });
+
+  test("ヘッダーで遷移してもページ全体を再読み込みしない", async ({ page }) => {
+    await page.goto("/");
+
+    // documentリロードが起きると消える目印
+    await page.evaluate(() => {
+      (window as Window & { navigationMarker?: string }).navigationMarker = "preserved";
+    });
+
+    await page.getByRole("link", { name: "学ぶ" }).click();
+
+    await expect(page).toHaveURL(/\/learn$/);
+    await expect(
+      page.getByRole("heading", { name: "アルゴリズムを学ぶ" }),
+    ).toBeVisible();
+
+    const marker = await page.evaluate(
+      () => (window as Window & { navigationMarker?: string }).navigationMarker,
+    );
+
+    expect(marker).toBe("preserved");
+  });
 });
