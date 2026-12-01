@@ -69,4 +69,26 @@ test.describe("React学習ページ", () => {
 
     await expect(page).toHaveURL(/\/learn$/);
   });
+
+  test("遅延読み込み後も対局と学習ページを往復できる", async ({ page }) => {
+    // 最初は対局画面を表示する
+    await page.goto("/");
+    await expect(page.getByRole("gridcell")).toHaveCount(64);
+
+    // ヘッダーから学習ページへ遷移する
+    await page.getByRole("link", { name: "学ぶ" }).click();
+    await expect(page).toHaveURL(/\/learn$/);
+
+    // 学習ページが読み込まれるまで待つ
+    await expect(
+      page.getByRole("heading", { name: "アルゴリズムを学ぶ" }),
+    ).toBeVisible();
+
+    // 対局画面に戻る
+    await page.getByRole("link", { name: "対局" }).click();
+    await expect(page).toHaveURL(/\/$/);
+
+    // 戻った後もゲーム盤面が表示される
+    await expect(page.getByRole("gridcell")).toHaveCount(64);
+  });
 });
