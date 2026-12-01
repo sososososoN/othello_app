@@ -4,9 +4,8 @@ from typing import Annotated
 from threading import BoundedSemaphore
 
 from fastapi import FastAPI, Request, HTTPException, Query
-from fastapi.responses import JSONResponse, HTMLResponse, FileResponse
+from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 from backend.storage import GameRecord, SQLiteGameStore, ConcurrentUpdateError
@@ -21,7 +20,6 @@ from backend.schemas import (
     MoveEvaluationResponse,
     CpuMoveRequest,
 )
-from backend.learning.articles import get_article, list_articles, render_article
 from backend.ai.engine import DIFFICULTY_DEPTH, analyze_cpu_move
 from backend.ai.analysis_token import AnalysisTokenManager, board_fingerprint
 
@@ -59,11 +57,6 @@ app.add_middleware(
     https_only=cookie_secure,
 )
 
-app.mount(
-    "/static",
-    StaticFiles(directory=PROJECT_ROOT / "static"),
-    name="static",
-)
 
 app.mount(
     "/assets",
@@ -74,7 +67,6 @@ app.mount(
     name="frontend-assets",
 )
 
-templates = Jinja2Templates(directory=PROJECT_ROOT / "templates")
 
 db_path = Path(
     os.environ.get(
@@ -118,16 +110,21 @@ def handle_concurrent_update(
     )
 
 
-@app.get("/", include_in_schema=False)
-def index(request: Request):
-    get_game(request)
+def serve_react_app(request: Request) -> FileResponse:
     index_file = FRONTEND_DIST_DIR / "index.html"
     if not index_file.is_file():
         raise HTTPException(
             status_code=503,
             detail="React frontend has not been built. Run num run build in frontend/.",
         )
+    if request.url.path == "/":
+        get_game(request)
     return FileResponse(index_file, media_type="text/html")
+
+
+@app.get("/", include_in_schema=False)
+def index(request: Request) -> FileResponse:
+    return serve_react_app(request)
 
 
 @app.get("/othello-icon.png", include_in_schema=False)
@@ -314,30 +311,7 @@ def handle_reset(request: Request):
     return service.reset()
 
 
-@app.get("/learn", response_class=HTMLResponse)
-def learn_index(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="learn_index.html",
-        context={"articles": list_articles()},
-    )
-
-
-@app.get("/learn/{slug}", response_class=HTMLResponse)
-def learn_article(request: Request, slug: str):
-    article = get_article(slug)
-    if article is None:
-        raise HTTPException(status_code=404, detail="Article not found")
-
-    content = render_article(slug)
-    if content is None:
-        raise HTTPException(status_code=404, detail="Article content not found")
-
-    return templates.TemplateResponse(
-        request=request,
-        name="learn_article.html",
-        context={
-            "article": article,
-            "content": content,
-        },
-    )
+@app.get("/learn", include_in_schema=False)
+@app.get("/learn/{slug}", include_in_schema=False)
+def learn_spa(request: Request, slug: str | None = None) -> FileResponse:
+    return serve_react_app(request)

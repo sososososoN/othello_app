@@ -1,6 +1,5 @@
 
 fastapi
 uvicorn[standard]
-jinja2
 itsdangerous
-Markdown>=3.9,<4
+
