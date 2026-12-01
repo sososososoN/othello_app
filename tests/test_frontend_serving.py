@@ -60,3 +60,28 @@ def test_missing_frontend_icon_returns_404(
     response = client.get("/othello-icon.png")
 
     assert response.status_code == 404
+
+
+def test_learning_routes_serve_react_html(client: TestClient) -> None:
+    """学習ページがReactのHTMLを配信することを確認する。"""
+    for path in ("/learn", "/learn/minimax", "/learn/unknown"):
+        response = client.get(path)
+
+        assert response.status_code == 200
+        assert '<div id="root"></div>' in response.text
+        assert response.headers["content-type"].startswith("text/html")
+
+
+def test_learning_routes_without_build_return_503(
+    client: TestClient,
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    """Reactが未ビルドのときは503を返す。"""
+    monkeypatch.setattr(othello, "FRONTEND_DIST_DIR", tmp_path)
+
+    for path in ("/learn", "/learn/minimax"):
+        response = client.get(path)
+
+        assert response.status_code == 503
+        assert "has not been built" in response.json()["detail"]

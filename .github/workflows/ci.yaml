@@ -33,6 +33,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  docker-build:
+    name: Docker build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build Docker image
+        run: docker build -t othello-ci-test .
+
   python-tests:
     name: Python / pytest
     runs-on: ubuntu-latest
