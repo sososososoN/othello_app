@@ -89,3 +89,31 @@ test("EasyのCPU対戦で解析結果が表示される", async ({ page }) => {
   // 着手後は再び人間の手番になる
   await expect(page.getByText("あなたの手番", { exact: true }).first()).toBeVisible();
 });
+
+test("設定変更・開始後のロック・リセット後の解除", async ({ page }) => {
+  await page.goto("/");
+
+  const mode = page.getByLabel("対戦モード");
+  await mode.selectOption("pvc");
+
+  const difficulty = page.getByLabel("CPUの難易度");
+  const order = page.getByLabel("自分の手番");
+
+  await difficulty.selectOption("easy");
+  await order.selectOption("second");
+
+  await expect(difficulty).toHaveValue("easy");
+  await expect(order).toHaveValue("second");
+
+  await page.getByRole("button", { name: "対局を開始する" }).click();
+
+  await expect(mode).toBeDisabled();
+  await expect(difficulty).toBeDisabled();
+  await expect(order).toBeDisabled();
+
+  await page.getByRole("button", { name: "リセット" }).click();
+
+  await expect(mode).toBeEnabled();
+  await expect(difficulty).toBeEnabled();
+  await expect(order).toBeEnabled();
+});

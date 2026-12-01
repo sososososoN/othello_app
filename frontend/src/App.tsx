@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LockKeyhole } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 import {
   ApiError,
@@ -30,16 +31,6 @@ import type {
   HumanOrder,
   Position,
 } from "@/types/game";
-
-const selectClassName =
-  "h-10 w-full appearance-none rounded-lg border border-border " +
-  "bg-background px-3 pr-10 text-sm font-medium text-foreground " +
-  "transition-colors " +
-  "hover:border-primary/40 " +
-  "focus-visible:outline-none focus-visible:ring-2 " +
-  "focus-visible:ring-primary/40 " +
-  "disabled:cursor-not-allowed disabled:bg-muted " +
-  "disabled:text-muted-foreground disabled:opacity-70";
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "予期しないエラーが発生しました";
@@ -358,29 +349,23 @@ function App() {
               </CardHeader>
 
               <CardContent className="space-y-4">
-                {/* 変更：PCでは設定項目を横一列にする */}
                 <div className="grid gap-4 md:grid-cols-3">
                   <div className="space-y-2">
                     <label htmlFor="game-mode" className="block text-sm font-medium">
                       対戦モード
                     </label>
 
-                    <div className="relative">
-                      <select
-                        id="game-mode"
-                        value={mode}
-                        disabled={settingsLocked}
-                        onChange={(event) => setMode(event.target.value as GameMode)}
-                        className={selectClassName}
-                      >
-                        <option value="pvp">二人で遊ぶ</option>
-                        <option value="pvc">一人で遊ぶ（CPU戦）</option>
-                      </select>
-                      <ChevronDown
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
-                      />
-                    </div>
+                    <NativeSelect
+                      id="game-mode"
+                      value={mode}
+                      disabled={settingsLocked}
+                      onChange={(event) => setMode(event.target.value as GameMode)}
+                    >
+                      <NativeSelectOption value="pvp">二人で遊ぶ</NativeSelectOption>
+                      <NativeSelectOption value="pvc">
+                        一人で遊ぶ（CPU戦）
+                      </NativeSelectOption>
+                    </NativeSelect>
                   </div>
 
                   {mode === "pvc" && (
@@ -392,26 +377,18 @@ function App() {
                         >
                           CPUの難易度
                         </label>
-
-                        <div className="relative">
-                          <select
-                            id="difficulty"
-                            value={difficulty}
-                            disabled={settingsLocked}
-                            onChange={(event) =>
-                              setDifficulty(event.target.value as Difficulty)
-                            }
-                            className={selectClassName}
-                          >
-                            <option value="easy">Easy</option>
-                            <option value="normal">Normal</option>
-                            <option value="hard">Hard</option>
-                          </select>
-                          <ChevronDown
-                            aria-hidden="true"
-                            className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
-                          />
-                        </div>
+                        <NativeSelect
+                          id="difficulty"
+                          value={difficulty}
+                          disabled={settingsLocked}
+                          onChange={(event) =>
+                            setDifficulty(event.target.value as Difficulty)
+                          }
+                        >
+                          <NativeSelectOption value="easy">easy</NativeSelectOption>
+                          <NativeSelectOption value="normal">normal</NativeSelectOption>
+                          <NativeSelectOption value="hard">hard</NativeSelectOption>
+                        </NativeSelect>
                       </div>
 
                       <div className="space-y-2">
@@ -421,26 +398,24 @@ function App() {
                         >
                           自分の手番
                         </label>
-
-                        <div className="relative">
-                          <select
-                            id="human-order"
-                            value={humanOrder}
-                            disabled={settingsLocked}
-                            onChange={(event) =>
-                              setHumanOrder(event.target.value as HumanOrder)
-                            }
-                            className={selectClassName}
-                          >
-                            <option value="first">先攻（黒）</option>
-                            <option value="second">後攻（白）</option>
-                            <option value="random">ランダム</option>
-                          </select>
-                          <ChevronDown
-                            aria-hidden="true"
-                            className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
-                          />
-                        </div>
+                        <NativeSelect
+                          id="human-order"
+                          value={humanOrder}
+                          disabled={settingsLocked}
+                          onChange={(event) =>
+                            setHumanOrder(event.target.value as HumanOrder)
+                          }
+                        >
+                          <NativeSelectOption value="first">
+                            先攻（黒）
+                          </NativeSelectOption>
+                          <NativeSelectOption value="second">
+                            後攻（白）
+                          </NativeSelectOption>
+                          <NativeSelectOption value="random">
+                            ランダム
+                          </NativeSelectOption>
+                        </NativeSelect>
                       </div>
                     </>
                   )}
