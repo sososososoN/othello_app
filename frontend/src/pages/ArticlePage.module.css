@@ -1,0 +1,85 @@
+.page,
+.notFound {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.notFound > * + * {
+  margin-top: 1rem;
+}
+
+.notFoundTitle {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+
+.notFoundLink {
+  font-size: 0.875rem;
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.backLink {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: var(--primary);
+}
+
+.level {
+  margin-top: 2rem;
+  font-size: 0.875rem;
+  color: var(--primary);
+}
+
+.markdown {
+  margin-top: 1rem;
+  line-height: 2rem;
+}
+
+/* Markdownから生成される要素の間隔 */
+.markdown > * + * {
+  margin-top: 1.25rem;
+}
+
+.markdown h1 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+}
+
+.markdown h2 {
+  margin-top: 2.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+
+.markdown ul,
+.markdown ol {
+  margin-left: 1.25rem;
+}
+
+.markdown ul {
+  list-style-type: disc;
+}
+
+.markdown ol {
+  list-style-type: decimal;
+}
+
+.markdown strong {
+  font-weight: 600;
+}
+
+.demo {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}

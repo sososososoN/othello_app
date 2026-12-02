@@ -245,6 +245,31 @@ Othello AI Labは、落ち着いたボードゲームらしいUIを目指す。
 
 shadcn/uiの標準デザインをそのまま使用するのではなく、既存のトークンとの整合性を保つ。
 
+### 5.7 ページ固有スタイルの管理
+
+ページ固有のスタイルは、原則として同じディレクトリに配置したCSS Modulesで管理する。
+
+例：
+
+```text
+pages/
+├── LearnPage.tsx
+├── LearnPage.module.css
+├── ArticlePage.tsx
+└── ArticlePage.module.css
+```
+
+共通レイアウトのスタイルは`components/layout/`で管理する。
+
+CSS Modulesでは、`styles.page`や`styles.articleCard`など、役割を表す名前を使用する。
+
+共通の色は`themes.css`に定義されたデザイントークンを参照し、画面ごとに独自の色を重複定義しない。
+
+Reactコンポーネントは画面構造と動作を担当し、CSS Modulesは見た目を担当する。
+
+ただし、すべてのTailwindクラスを機械的に移行することは目的としない。
+
+
 ## 6. shadcn/uiの運用ルール
 
 ### 6.1 導入方法
