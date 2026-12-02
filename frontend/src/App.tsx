@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { LockKeyhole } from "lucide-react";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 import {
   ApiError,
@@ -12,9 +10,7 @@ import {
   startGame,
 } from "@/api/client";
 import { AnalysisPanel } from "@/components/game/AnalysisPanel";
-import { GameBoard } from "@/components/game/GameBoard";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -22,6 +18,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { GamePanel } from "@/components/game/GamePanel";
+import { GameSettings } from "@/components/game/GameSettings";
 
 import type {
   AnalysisResult,
@@ -255,192 +253,34 @@ function App() {
         </div>
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-          <Card className="min-w-0">
-            <CardHeader className="text-center">
-              <CardTitle>盤面</CardTitle>
-              <CardDescription>
-                {game ? getTurnLabel(game) : "読み込み中"}
-              </CardDescription>
-            </CardHeader>
+          <GamePanel
+            game={game}
+            loading={loading}
+            busy={busy}
+            canPlay={canPlay}
+            cpuPending={cpuPending}
+            turnLabel={game ? getTurnLabel(game) : "読み込み中"}
+            status={status}
+            error={error}
+            onMove={(position) => void handleMove(position)}
+            onCpuMove={() => void handleCpuMove()}
+            onRetryLoad={() => void handleRetryLoad()}
+          />
 
-            <CardContent className="flex flex-col items-center gap-5">
-              {game ? (
-                <>
-                  <GameBoard
-                    board={game.board}
-                    validMoves={game.valid_moves}
-                    onSelectMove={(move) => void handleMove(move)}
-                    disabled={!canPlay}
-                  />
-
-                  {game.mode === "pvc" && (
-                    <p className="text-sm text-muted-foreground">
-                      あなた：
-                      {game.human_color === 1 ? "黒" : "白"}
-                      {" / "}
-                      CPU：
-                      {game.cpu_color === 1 ? "黒" : "白"}
-                    </p>
-                  )}
-
-                  {cpuPending && !busy && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={() => void handleCpuMove()}
-                    >
-                      CPUの着手を実行
-                    </Button>
-                  )}
-                </>
-              ) : (
-                <p className="py-12 text-sm text-muted-foreground">
-                  {loading ? "盤面を読み込んでいます..." : "盤面を取得できませんでした"}
-                </p>
-              )}
-
-              <p
-                role="status"
-                aria-live="polite"
-                className="text-sm text-muted-foreground"
-              >
-                {status || (game ? getTurnLabel(game) : "読み込み中")}
-              </p>
-
-              {error && (
-                <div className="space-y-2 text-center">
-                  <p role="alert" className="text-sm text-destructive">
-                    {error}
-                  </p>
-                  {!game && !loading && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => void handleRetryLoad()}
-                    >
-                      再度読み込み
-                    </Button>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
           <div className="min-w-0 space-y-5">
-            <Card>
-              <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle>対局設定</CardTitle>
-                  {hasStarted && (
-                    <span
-                      role="status"
-                      className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground"
-                    >
-                      <LockKeyhole className="size-3.5" />
-                      対局中・設定固定
-                    </span>
-                  )}
-                </div>
-                <CardDescription>
-                  {hasStarted
-                    ? "設定を変更するにはリセットしてください。"
-                    : "モード・難易度・先攻後攻を選択してください。"}
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent className="space-y-4">
-                <div className="grid gap-4 md:grid-cols-3">
-                  <div className="space-y-2">
-                    <label htmlFor="game-mode" className="block text-sm font-medium">
-                      対戦モード
-                    </label>
-
-                    <NativeSelect
-                      id="game-mode"
-                      value={mode}
-                      disabled={settingsLocked}
-                      onChange={(event) => setMode(event.target.value as GameMode)}
-                    >
-                      <NativeSelectOption value="pvp">二人で遊ぶ</NativeSelectOption>
-                      <NativeSelectOption value="pvc">
-                        一人で遊ぶ（CPU戦）
-                      </NativeSelectOption>
-                    </NativeSelect>
-                  </div>
-
-                  {mode === "pvc" && (
-                    <>
-                      <div className="space-y-2">
-                        <label
-                          htmlFor="difficulty"
-                          className="block text-sm font-medium"
-                        >
-                          CPUの難易度
-                        </label>
-                        <NativeSelect
-                          id="difficulty"
-                          value={difficulty}
-                          disabled={settingsLocked}
-                          onChange={(event) =>
-                            setDifficulty(event.target.value as Difficulty)
-                          }
-                        >
-                          <NativeSelectOption value="easy">easy</NativeSelectOption>
-                          <NativeSelectOption value="normal">normal</NativeSelectOption>
-                          <NativeSelectOption value="hard">hard</NativeSelectOption>
-                        </NativeSelect>
-                      </div>
-
-                      <div className="space-y-2">
-                        <label
-                          htmlFor="human-order"
-                          className="block text-sm font-medium"
-                        >
-                          自分の手番
-                        </label>
-                        <NativeSelect
-                          id="human-order"
-                          value={humanOrder}
-                          disabled={settingsLocked}
-                          onChange={(event) =>
-                            setHumanOrder(event.target.value as HumanOrder)
-                          }
-                        >
-                          <NativeSelectOption value="first">
-                            先攻（黒）
-                          </NativeSelectOption>
-                          <NativeSelectOption value="second">
-                            後攻（白）
-                          </NativeSelectOption>
-                          <NativeSelectOption value="random">
-                            ランダム
-                          </NativeSelectOption>
-                        </NativeSelect>
-                      </div>
-                    </>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    disabled={settingsLocked}
-                    onClick={() => void handleStart()}
-                  >
-                    対局を開始する
-                  </Button>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={loading || busy || !game}
-                    onClick={() => void handleReset()}
-                  >
-                    リセット
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            <GameSettings
+              mode={mode}
+              difficulty={difficulty}
+              humanOrder={humanOrder}
+              hasStarted={hasStarted}
+              settingsLocked={settingsLocked}
+              resetDisabled={loading || busy || !game}
+              onModeChange={setMode}
+              onDifficultyChange={setDifficulty}
+              onHumanOrderChange={setHumanOrder}
+              onStart={() => void handleStart()}
+              onReset={() => void handleReset()}
+            />
 
             {analysis && game?.mode === "pvc" ? (
               <AnalysisPanel analysis={analysis} />
