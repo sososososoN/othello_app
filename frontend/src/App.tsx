@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useGame } from "@/hooks/useGame";
+import styles from "./App.module.css";
 
 function App() {
   const {
@@ -39,15 +40,13 @@ function App() {
 
   return (
     <AppLayout>
-      <div className="w-full space-y-6">
-        <div className="border-b border-border pb-4">
-          <h1 className="text-xl font-semibold tracking-tight">オセロ</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            対局とコンピュータの思考解析
-          </p>
-        </div>
+      <div className={styles.page}>
+        <header className={styles.heading}>
+          <h1 className={styles.title}>オセロ</h1>
+          <p className={styles.subtitle}>対局とコンピュータの思考解析</p>
+        </header>
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className={styles.gameLayout}>
           <GamePanel
             game={game}
             loading={loading}
@@ -62,7 +61,7 @@ function App() {
             onRetryLoad={() => void handleRetryLoad()}
           />
 
-          <div className="min-w-0 space-y-5">
+          <div className={styles.sidebar}>
             <GameSettings
               mode={mode}
               difficulty={difficulty}
@@ -86,7 +85,7 @@ function App() {
                   <CardDescription>AIが選んだ手の根拠を確認できます。</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                  <p className={styles.analysisPlaceHolder}>
                     CPUが着手すると、ここに解析結果を表示します。
                   </p>
                 </CardContent>

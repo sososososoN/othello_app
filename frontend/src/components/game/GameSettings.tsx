@@ -11,6 +11,7 @@ import {
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 import type { Difficulty, GameMode, HumanOrder } from "@/types/game";
+import styles from "./GameSettings.module.css";
 
 // 親コンポーネントから受け取る値と操作関数を定義する
 type GameSettingsProps = {
@@ -44,16 +45,13 @@ export function GameSettings({
   return (
     <Card>
       <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className={styles.header}>
           <CardTitle>対局設定</CardTitle>
 
           {/* 開始後は設定が固定されたことを表示する */}
           {hasStarted && (
-            <span
-              role="status"
-              className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground"
-            >
-              <LockKeyhole className="size-3.5" />
+            <span role="status" className={styles.lockedBadge}>
+              <LockKeyhole aria-hidden="true" className={styles.lockIcon} />
               対局中・設定固定
             </span>
           )}
@@ -66,10 +64,10 @@ export function GameSettings({
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-4">
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="space-y-2">
-            <label htmlFor="game-mode" className="block text-sm font-medium">
+      <CardContent className={styles.content}>
+        <div className={styles.fields}>
+          <div className={styles.field}>
+            <label htmlFor="game-mode" className={styles.label}>
               対戦モード
             </label>
 
@@ -87,8 +85,8 @@ export function GameSettings({
           {/* CPU対戦の場合にだけ表示する設定 */}
           {mode === "pvc" && (
             <>
-              <div className="space-y-2">
-                <label htmlFor="difficulty" className="block text-sm font-medium">
+              <div className={styles.field}>
+                <label htmlFor="difficulty" className={styles.label}>
                   CPUの難易度
                 </label>
 
@@ -106,8 +104,8 @@ export function GameSettings({
                 </NativeSelect>
               </div>
 
-              <div className="space-y-2">
-                <label htmlFor="human-order" className="block text-sm font-medium">
+              <div className={styles.field}>
+                <label htmlFor="human-order" className={styles.label}>
                   自分の手番
                 </label>
 
@@ -128,7 +126,7 @@ export function GameSettings({
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className={styles.actions}>
           <Button type="button" disabled={settingsLocked} onClick={onStart}>
             対局を開始する
           </Button>
